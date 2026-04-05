@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0B0E11">
+    <title>Business - Redwood Digital Asset</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        
+        :root {
+            --bg-primary: #0B0E11;
+            --bg-secondary: #12161C;
+            --bg-card: #1E2329;
+            --accent-green: #00C087;
+            --accent-blue: #2962FF;
+            --text-primary: #FFFFFF;
+            --text-muted: #8B949E;
+            --border-color: #2A3038;
+        }
+        
+        body { 
+            background-color: var(--bg-primary); 
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #00C087 0%, #2962FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+        }
+        
+        .glass {
+            background: rgba(18, 22, 28, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .btn-primary {
+            background: var(--accent-green);
+            color: #000;
+            height: 48px;
+            padding: 0 28px;
+            font-weight: 600;
+            border-radius: 12px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary:hover {
+            background: #00d696;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 h-16 glass z-50 flex items-center justify-between px-4 lg:px-8">
+        <div class="flex items-center gap-8">
+            <a href="index.html" class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-[#00C087] to-[#2962FF] rounded-xl flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-bold text-xl tracking-tight">Redwood</span>
+                    <span class="text-[10px] text-gray-400 -mt-1 tracking-widest uppercase">Digital Asset</span>
+                </div>
+            </a>
+            
+            <nav class="hidden lg:flex items-center gap-6">
+                <a href="about.html" class="text-sm text-gray-400 hover:text-white transition font-medium">About</a>
+                <a href="products.html" class="text-sm text-gray-400 hover:text-white transition font-medium">Products</a>
+                <a href="prices.html" class="text-sm text-gray-400 hover:text-white transition font-medium">Prices</a>
+                <a href="support.html" class="text-sm text-gray-400 hover:text-white transition font-medium">Support</a>
+                <a href="business.html" class="text-sm text-white font-medium">Business</a>
+            </nav>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <a href="login.html" class="text-sm text-gray-400 hover:text-white transition font-medium">Log in</a>
+            <a href="signup.html" class="btn-primary text-sm">Register Now</a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-16">
+        
+        <!-- Hero Section -->
+        <section class="container mx-auto px-4 lg:px-8 py-12 text-center">
+            <a href="index.html" class="mb-6 flex items-center gap-2 text-gray-400 hover:text-white transition justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                Back to home
+            </a>
+            
+            <h1 class="text-5xl font-bold mb-6">Redwood for <span class="gradient-text">Business</span></h1>
+            <p class="text-xl text-gray-400 max-w-2xl mx-auto">Enterprise-grade crypto and investment infrastructure for businesses of all sizes.</p>
+        </section>
+        
+        <!-- Enterprise Solutions -->
+        <section class="container mx-auto px-4 lg:px-8 py-12">
+            <div class="card p-8 mb-8">
+                <h2 class="text-2xl font-bold mb-6">Enterprise Solutions</h2>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div>
+                        <div class="w-12 h-12 rounded-lg bg-[#00C087]/10 flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6 text-[#00C087]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        </div>
+                        <h3 class="font-semibold mb-2">Treasury Management</h3>
+                        <p class="text-gray-400 text-sm">Manage corporate crypto holdings with advanced tools and reporting.</p>
+                    </div>
+                    <div>
+                        <div class="w-12 h-12 rounded-lg bg-[#2962FF]/10 flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6 text-[#2962FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        </div>
+                        <h3 class="font-semibold mb-2">Payments</h3>
+                        <p class="text-gray-400 text-sm">Accept crypto payments globally with instant settlement.</p>
+                    </div>
+                    <div>
+                        <div class="w-12 h-12 rounded-lg bg-purple-500/10 flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        </div>
+                        <h3 class="font-semibold mb-2">Compliance</h3>
+                        <p class="text-gray-400 text-sm">Regulatory-compliant solutions with full audit trails.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Features -->
+        <section class="container mx-auto px-4 lg:px-8 py-12">
+            <h2 class="text-3xl font-bold mb-8 text-center">Why Businesses Choose Redwood</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="card p-6 text-center">
+                    <div class="text-4xl font-bold gradient-text mb-2">$2.5B+</div>
+                    <div class="text-gray-400">Assets under management</div>
+                </div>
+                <div class="card p-6 text-center">
+                    <div class="text-4xl font-bold gradient-text mb-2">99.9%</div>
+                    <div class="text-gray-400">Uptime guarantee</div>
+                </div>
+                <div class="card p-6 text-center">
+                    <div class="text-4xl font-bold gradient-text mb-2">24/7</div>
+                    <div class="text-gray-400">Dedicated support</div>
+                </div>
+                <div class="card p-6 text-center">
+                    <div class="text-4xl font-bold gradient-text mb-2">ISO</div>
+                    <div class="text-gray-400">Certified security</div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- CTA -->
+        <section class="container mx-auto px-4 lg:px-8 py-12 text-center">
+            <div class="card p-12">
+                <h2 class="text-3xl font-bold mb-4">Ready to get started?</h2>
+                <p class="text-gray-400 mb-8 max-w-xl mx-auto">Contact our sales team to learn more about Redwood Business solutions.</p>
+                <a href="mailto:admin@redwooddigitalasset.com" class="btn-primary text-lg inline-flex">
+                    Contact Sales
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                </a>
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#12161C] border-t border-[#1E2329] pt-16 pb-8">
+        <div class="container mx-auto px-4 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 bg-gradient-to-br from-[#00C087] to-[#2962FF] rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <span class="font-bold text-lg">Redwood</span>
+                    </div>
+                    <p class="text-gray-500 text-sm">The future of investing. Crypto, stocks, and yield earning in one powerful platform.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Products</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="products.html" class="hover:text-white transition">Crypto</a></li>
+                        <li><a href="products.html" class="hover:text-white transition">Stocks</a></li>
+                        <li><a href="holding.html" class="hover:text-white transition">Earn</a></li>
+                        <li><a href="transfer.html" class="hover:text-white transition">Send</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="about.html" class="hover:text-white transition">About</a></li>
+                        <li><a href="news.html" class="hover:text-white transition">News</a></li>
+                        <li><a href="support.html" class="hover:text-white transition">Support</a></li>
+                        <li><a href="business.html" class="hover:text-white transition">Business</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Legal</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="privacy.html" class="hover:text-white transition">Privacy Policy</a></li>
+                        <li><a href="terms.html" class="hover:text-white transition">Terms of Service</a></li>
+                        <li><a href="cookies.html" class="hover:text-white transition">Cookie Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-[#1E2329] pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gray-600 text-sm">&copy; 2024 Redwood Digital Asset. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

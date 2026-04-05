@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0B0E11">
+    <title>Confirm Deposit - Redwood Digital Asset</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        
+        :root {
+            --bg-primary: #0B0E11;
+            --bg-secondary: #12161C;
+            --bg-card: #1E2329;
+            --accent-green: #00C087;
+            --accent-blue: #2962FF;
+            --text-primary: #FFFFFF;
+            --text-muted: #8B949E;
+            --border-color: #2A3038;
+        }
+        
+        body { 
+            background-color: var(--bg-primary); 
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        
+        .form-input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus {
+            border-color: var(--accent-green);
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 12px 0;
+            z-index: 100;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            font-size: 12px;
+            transition: color 0.2s;
+        }
+        .nav-item.active {
+            color: var(--accent-green);
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(11, 14, 17, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 1000;
+        }
+        .loading-overlay.active {
+            display: flex;
+        }
+        
+        .progress-bar {
+            width: 280px;
+            height: 4px;
+            background: var(--bg-card);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 24px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-green);
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="border-b" style="border-color: var(--border-color); background: var(--bg-secondary);">
+        <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+            <a href="depositAddressPage.html" class="flex items-center gap-2">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="var(--text-muted)">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+            </a>
+            <h1 class="font-semibold">Confirm Deposit</h1>
+            <div class="w-6"></div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-3xl mx-auto px-4 py-6">
+        <!-- Deposit Summary -->
+        <div class="mb-6 p-4 rounded-xl" style="background: var(--bg-card); border: 1px solid var(--border-color);">
+            <div class="flex items-center gap-3 mb-4">
+                <img id="coinImage" src="" alt="" class="w-10 h-10 rounded-full">
+                <div>
+                    <span id="coinSymbol" class="font-semibold"></span>
+                    <span style="color: var(--text-muted); font-size: 13px;">•</span>
+                    <span id="networkName" style="color: var(--text-muted); font-size: 13px;"></span>
+                </div>
+            </div>
+            <div class="space-y-2" style="font-size: 14px;">
+                <div class="flex justify-between">
+                    <span style="color: var(--text-muted);">Deposit Address</span>
+                    <code id="depositAddress" class="text-xs break-all max-w-[200px] text-right"></code>
+                </div>
+                <div class="flex justify-between" id="memoRow" style="display: none;">
+                    <span style="color: var(--text-muted);">Memo/Tag</span>
+                    <code id="depositMemo" class="text-xs"></code>
+                </div>
+            </div>
+        </div>
+
+        <!-- Amount Form -->
+        <form id="depositForm" class="space-y-4">
+            <div>
+                <label style="color: var(--text-muted); font-size: 14px; display: block; margin-bottom: 8px;">Deposit Amount</label>
+                <div class="relative">
+                    <input type="number" id="amount" class="form-input" placeholder="0.00" step="0.00000001" required>
+                    <span id="coinLabel" class="absolute right-4 top-1/2 -translate-y-1/2 font-medium" style="color: var(--text-muted);"></span>
+                </div>
+            </div>
+
+            <div>
+                <label style="color: var(--text-muted); font-size: 14px; display: block; margin-bottom: 8px;">Transaction Hash (TXID)</label>
+                <input type="text" id="txid" class="form-input" placeholder="Enter the transaction hash from your wallet" required>
+            </div>
+
+            <div>
+                <label style="color: var(--text-muted); font-size: 14px; display: block; margin-bottom: 8px;">Sending Wallet Address</label>
+                <input type="text" id="fromAddress" class="form-input" placeholder="Enter the address you sent from" required>
+            </div>
+
+            <div class="p-4 rounded-xl" style="background: rgba(0, 192, 135, 0.05); border: 1px solid rgba(0, 192, 135, 0.2);">
+                <p style="color: var(--text-muted); font-size: 13px; line-height: 1.6;">
+                    By submitting this form, you confirm that you have initiated the transfer from your external wallet. Your deposit will be credited after network confirmation.
+                </p>
+            </div>
+
+            <button type="submit" style="width: 100%; background: var(--accent-green); color: #000; padding: 14px; border-radius: 12px; font-weight: 600; font-size: 15px; border: none; cursor: pointer; margin-top: 8px;">
+                Confirm Deposit
+            </button>
+        </form>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="text-center">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="#00C087" class="animate-spin">
+                <path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/>
+            </svg>
+            <p class="mt-4 font-medium">Processing Deposit...</p>
+            <p style="color: var(--text-muted); font-size: 14px; margin-top: 8px;">Please wait while we verify your transaction</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="max-w-3xl mx-auto px-4 flex justify-around">
+            <a href="dashboard.html" class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                </svg>
+                <span>Home</span>
+            </a>
+            <a href="prices.html" class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/>
+                </svg>
+                <span>Markets</span>
+            </a>
+            <a href="depositOptions.html" class="nav-item active">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                </svg>
+                <span>Deposit</span>
+            </a>
+            <a href="history.html" class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
+                </svg>
+                <span>History</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+                <span>Account</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>
+        // Load data
+        const depositCoin = JSON.parse(localStorage.getItem('depositCoin') || '{}');
+        const depositNetwork = JSON.parse(localStorage.getItem('depositNetwork') || '{}');
+        const depositAddress = localStorage.getItem('depositAddress') || '';
+        const depositMemo = localStorage.getItem('depositMemo') || '';
+
+        if (depositCoin.symbol) {
+            document.getElementById('coinSymbol').textContent = depositCoin.symbol;
+            document.getElementById('coinLabel').textContent = depositCoin.symbol;
+            document.getElementById('networkName').textContent = depositNetwork.code;
+            document.getElementById('depositAddress').textContent = depositAddress;
+            document.getElementById('coinImage').src = `https://cryptologos.cc/logos/${depositCoin.name.toLowerCase().replace(/\s+/g, '-')}-${depositCoin.symbol.toLowerCase()}-logo.png`;
+            
+            if (depositMemo) {
+                document.getElementById('memoRow').style.display = 'flex';
+                document.getElementById('depositMemo').textContent = depositMemo;
+            }
+        }
+
+        // Form submission
+        document.getElementById('depositForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const amount = document.getElementById('amount').value;
+            const txid = document.getElementById('txid').value;
+            const fromAddress = document.getElementById('fromAddress').value;
+            
+            // Show loading overlay
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.classList.add('active');
+            
+            // Animate progress bar
+            let progress = 0;
+            const progressFill = document.getElementById('progressFill');
+            const interval = setInterval(() => {
+                progress += 2;
+                progressFill.style.width = progress + '%';
+                if (progress >= 100) {
+                    clearInterval(interval);
+                }
+            }, 100);
+            
+            // Simulate processing
+            setTimeout(() => {
+                // Save deposit to history
+                const deposits = JSON.parse(localStorage.getItem('deposits') || '[]');
+                deposits.push({
+                    id: 'DEP' + Date.now(),
+                    coin: depositCoin.symbol,
+                    network: depositNetwork.code,
+                    amount: parseFloat(amount),
+                    txid: txid,
+                    fromAddress: fromAddress,
+                    toAddress: depositAddress,
+                    status: 'pending',
+                    timestamp: new Date().toISOString()
+                });
+                localStorage.setItem('deposits', JSON.stringify(deposits));
+                
+                // Redirect to history
+                window.location.href = 'history.html?deposit=success';
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

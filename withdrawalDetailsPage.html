@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0B0E11">
+    <title>Withdrawal Details - Redwood Digital Asset</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        
+        :root {
+            --bg-primary: #0B0E11;
+            --bg-secondary: #12161C;
+            --bg-card: #1E2329;
+            --accent-green: #00C087;
+            --accent-blue: #2962FF;
+            --text-primary: #FFFFFF;
+            --text-muted: #8B949E;
+            --border-color: #2A3038;
+        }
+        
+        body { 
+            background-color: var(--bg-primary); 
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        
+        .form-input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus {
+            border-color: var(--accent-green);
+        }
+        
+        .coin-select {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .coin-select:hover {
+            border-color: var(--accent-green);
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 12px 0;
+            z-index: 100;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            font-size: 12px;
+            transition: color 0.2s;
+        }
+        .nav-item.active {
+            color: var(--accent-green);
+        }
+        
+        .network-option {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .network-option:hover, .network-option.selected {
+            border-color: var(--accent-green);
+            background: rgba(0, 192, 135, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="border-b" style="border-color: var(--border-color); background: var(--bg-secondary);">
+        <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+            <a href="withdrawalOptionsPage.html" class="flex items-center gap-2">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="var(--text-muted)">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+            </a>
+            <h1 class="font-semibold">Withdraw Crypto</h1>
+            <div class="w-6"></div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-3xl mx-auto px-4 py-6">
+        <!-- Select Coin -->
+        <div class="mb-6">
+            <label style="color: var(--text-muted); font-size: 14px; display: block; margin-bottom: 8px;">Select Coin</label>
+            <div class="coin-select" onclick="showCoinModal()">
+                <img id="selectedCoinImg" src="https://cryptologos.cc/logos/bitcoin-btc-logo.png" alt="BTC" class="w-8 h-8 rounded-full">
+                <div class="flex-1">
+                    <span id="selectedCoinSymbol" class="font-semibold">BTC</span>
+                    <span id="selectedCoinBalance" style="color: var(--text-muted); font-size: 13px;">• Balance: 0.00</span>
+                </div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--text-muted)">
+                    <path d="M7 10l5 5 5-5z"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Network Selection -->
+        <div class="mb-6">
+            <label style="color: var(--text-muted); font-size: 14px; display: block; margin-bottom: 8px;">Network</label>
+            <div class="flex flex-wrap gap-2" id="networkOptions">
+                <div class="network-option selected" data-network="BTC" onclick="selectNetwork(this)">Bitcoin</div>
+            </div>
+        </div>
+
+        <!-- Withdrawal Address -->
+        <div class="mb-6">
+            <label style="color: var(--text-muted); font-size: 14px; display: block; margin-bottom: 8px;">Withdrawal Address</label>
+            <input type="text" id="withdrawAddress" class="form-input" placeholder="Enter withdrawal address" required>
+            <p style="color: var(--text-muted); font-size: 12px; margin-top: 6px;">Double-check your address before proceeding</p>
+        </div>
+
+        <!-- Memo/Tag (conditional) -->
+        <div class="mb-6" id="memoField" style="display: none;">
+            <label style="color: var(--text-muted); font-size: 14px; display: block; margin-bottom: 8px;">Memo/Tag (Required)</label>
+            <input type="text" id="memo" class="form-input" placeholder="Enter memo or tag">
+        </div>
+
+        <!-- Amount -->
+        <div class="mb-6">
+            <label style="color: var(--text-muted); font-size: 14px; display: block; margin-bottom: 8px;">Amount</label>
+            <div class="relative">
+                <input type="number" id="amount" class="form-input" placeholder="0.00" step="0.00000001" required>
+                <button onclick="setMaxAmount()" class="absolute right-4 top-1/2 -translate-y-1/2 font-medium" style="color: var(--accent-green); font-size: 13px;">MAX</button>
+            </div>
+            <div class="flex justify-between mt-2" style="font-size: 13px;">
+                <span style="color: var(--text-muted);">Available: <span id="availableAmount">0.00</span> <span id="availableSymbol">BTC</span></span>
+                <span style="color: var(--text-muted);">≈ $<span id="usdValue">0.00</span></span>
+            </div>
+        </div>
+
+        <!-- Fee and Total -->
+        <div class="p-4 rounded-xl mb-6" style="background: var(--bg-card); border: 1px solid var(--border-color);">
+            <div class="flex justify-between mb-2">
+                <span style="color: var(--text-muted); font-size: 14px;">Network Fee</span>
+                <span id="networkFee" class="font-medium">0.0001 BTC</span>
+            </div>
+            <div class="flex justify-between pt-3" style="border-top: 1px solid var(--border-color);">
+                <span style="color: var(--text-muted); font-size: 14px;">You Will Receive</span>
+                <span id="receiveAmount" class="font-bold">0.00 BTC</span>
+            </div>
+        </div>
+
+        <!-- Warning -->
+        <div class="p-4 rounded-xl mb-6" style="background: rgba(255, 193, 7, 0.1); border: 1px solid rgba(255, 193, 7, 0.3);">
+            <div class="flex items-start gap-3">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFC107" class="flex-shrink-0 mt-0.5">
+                    <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                </svg>
+                <div>
+                    <p class="font-medium mb-1" style="font-size: 14px; color: #FFC107;">Important</p>
+                    <ul style="color: var(--text-muted); font-size: 13px; line-height: 1.6; margin-left: 16px;">
+                        <li>Verify the address belongs to you</li>
+                        <li>Wrong addresses cannot be recovered</li>
+                        <li>24-hour security review applies</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Continue Button -->
+        <button onclick="continueToConfirm()" style="width: 100%; background: var(--accent-green); color: #000; padding: 14px; border-radius: 12px; font-weight: 600; font-size: 15px; border: none; cursor: pointer;">
+            Continue
+        </button>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="max-w-3xl mx-auto px-4 flex justify-around">
+            <a href="dashboard.html" class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                </svg>
+                <span>Home</span>
+            </a>
+            <a href="prices.html" class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4--4L2 16.99z"/>
+                </svg>
+                <span>Markets</span>
+            </a>
+            <a href="depositOptions.html" class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                </svg>
+                <span>Deposit</span>
+            </a>
+            <a href="history.html" class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
+                </svg>
+                <span>History</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+                <span>Account</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>
+        const portfolio = JSON.parse(localStorage.getItem('portfolio') || '{}');
+        const prices = JSON.parse(localStorage.getItem('cryptoPrices') || '{}');
+        
+        let selectedCoin = 'BTC';
+        let selectedNetwork = 'Bitcoin';
+        
+        const coinNetworks = {
+            'BTC': ['Bitcoin'],
+            'ETH': ['Ethereum (ERC20)', 'BNB Smart Chain (BEP20)'],
+            'USDT': ['Ethereum (ERC20)', 'TRON (TRC20)', 'BNB Smart Chain (BEP20)'],
+            'USDC': ['Ethereum (ERC20)', 'Solana', 'BNB Smart Chain (BEP20)'],
+            'BNB': ['BNB Beacon Chain (BEP2)', 'BNB Smart Chain (BEP20)'],
+            'SOL': ['Solana'],
+            'XRP': ['XRP Ledger'],
+            'ADA': ['Cardano'],
+            'DOGE': ['Dogecoin'],
+            'TRX': ['TRON (TRC20)']
+        };
+        
+        const networkFees = {
+            'Bitcoin': 0.0001,
+            'Ethereum (ERC20)': 0.001,
+            'TRON (TRC20)': 1,
+            'BNB Smart Chain (BEP20)': 0.0001,
+            'Solana': 0.00001,
+            'XRP Ledger': 0.00001,
+            'Cardano': 0.2,
+            'Dogecoin': 1,
+            'BNB Beacon Chain (BEP2)': 0.0001
+        };
+        
+        function updateCoinDisplay() {
+            const coin = portfolio[selectedCoin];
+            const price = prices[selectedCoin]?.usd || 0;
+            const balance = coin ? coin.amount : 0;
+            
+            document.getElementById('selectedCoinImg').src = `https://cryptologos.cc/logos/${selectedCoin.toLowerCase()}-${selectedCoin.toLowerCase()}-logo.png`;
+            document.getElementById('selectedCoinSymbol').textContent = selectedCoin;
+            document.getElementById('selectedCoinBalance').textContent = `• Balance: ${balance.toFixed(8)}`;
+            document.getElementById('availableAmount').textContent = balance.toFixed(8);
+            document.getElementById('availableSymbol').textContent = selectedCoin;
+            
+            // Update networks
+            const networks = coinNetworks[selectedCoin] || [selectedCoin];
+            const networkContainer = document.getElementById('networkOptions');
+            networkContainer.innerHTML = networks.map((net, i) => 
+                `<div class="network-option ${i === 0 ? 'selected' : ''}" data-network="${net}" onclick="selectNetwork(this)">${net}</div>`
+            ).join('');
+            selectedNetwork = networks[0];
+            
+            // Show memo field for certain coins
+            const memoCoins = ['XRP', 'EOS', 'XLM'];
+            document.getElementById('memoField').style.display = memoCoins.includes(selectedCoin) ? 'block' : 'none';
+            
+            updateFee();
+        }
+        
+        function selectNetwork(el) {
+            document.querySelectorAll('.network-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedNetwork = el.dataset.network;
+            updateFee();
+        }
+        
+        function updateFee() {
+            const fee = networkFees[selectedNetwork] || 0.001;
+            document.getElementById('networkFee').textContent = fee + ' ' + selectedCoin;
+            updateReceiveAmount();
+        }
+        
+        function updateReceiveAmount() {
+            const amount = parseFloat(document.getElementById('amount').value) || 0;
+            const fee = networkFees[selectedNetwork] || 0.001;
+            const receive = Math.max(0, amount - fee);
+            document.getElementById('receiveAmount').textContent = receive.toFixed(8) + ' ' + selectedCoin;
+            
+            // Update USD value
+            const price = prices[selectedCoin]?.usd || 0;
+            document.getElementById('usdValue').textContent = (amount * price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        
+        function setMaxAmount() {
+            const coin = portfolio[selectedCoin];
+            const balance = coin ? coin.amount : 0;
+            const fee = networkFees[selectedNetwork] || 0.001;
+            document.getElementById('amount').value = Math.max(0, balance - fee).toFixed(8);
+            updateReceiveAmount();
+        }
+        
+        function showCoinModal() {
+            const coins = Object.keys(portfolio).filter(c => portfolio[c].amount > 0);
+            if (coins.length === 0) {
+                alert('You have no available balance to withdraw.');
+                return;
+            }
+            
+            const coinList = coins.map(c => `${c} (Balance: ${portfolio[c].amount.toFixed(8)})`).join('\n');
+            const selection = prompt('Select coin:\n' + coinList + '\n\nEnter coin symbol:');
+            
+            if (selection && portfolio[selection.toUpperCase()]) {
+                selectedCoin = selection.toUpperCase();
+                updateCoinDisplay();
+            }
+        }
+        
+        function continueToConfirm() {
+            const address = document.getElementById('withdrawAddress').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const memo = document.getElementById('memo').value;
+            
+            if (!address) {
+                alert('Please enter a withdrawal address');
+                return;
+            }
+            
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+            
+            const coin = portfolio[selectedCoin];
+            if (!coin || amount > coin.amount) {
+                alert('Insufficient balance');
+                return;
+            }
+            
+            // Save withdrawal data
+            localStorage.setItem('withdrawalData', JSON.stringify({
+                coin: selectedCoin,
+                network: selectedNetwork,
+                address: address,
+                memo: memo,
+                amount: amount,
+                fee: networkFees[selectedNetwork] || 0.001
+            }));
+            
+            window.location.href = 'withdrawalConfirmPage.html';
+        }
+        
+        // Event listeners
+        document.getElementById('amount').addEventListener('input', updateReceiveAmount);
+        
+        // Initialize
+        updateCoinDisplay();
+    </script>
+</body>
+</html>

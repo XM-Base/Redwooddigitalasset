@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0B0E11">
+    <title>Transaction History - Redwood Digital Asset</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        
+        :root {
+            --bg-primary: #0B0E11;
+            --bg-secondary: #12161C;
+            --bg-card: #1E2329;
+            --accent-green: #00C087;
+            --accent-blue: #2962FF;
+            --text-primary: #FFFFFF;
+            --text-muted: #8B949E;
+            --border-color: #2A3038;
+        }
+        
+        body { 
+            background-color: var(--bg-primary); 
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        
+        .tab-btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            color: var(--accent-green);
+            border-bottom-color: var(--accent-green);
+        }
+        
+        .transaction-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-completed {
+            background: rgba(0, 192, 135, 0.1);
+            color: var(--accent-green);
+        }
+        
+        .status-pending {
+            background: rgba(255, 193, 7, 0.1);
+            color: #FFC107;
+        }
+        
+        .status-processing {
+            background: rgba(41, 98, 255, 0.1);
+            color: var(--accent-blue);
+        }
+        
+        .status-cancelled {
+            background: rgba(255, 82, 82, 0.1);
+            color: #ff5252;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 12px 0;
+            z-index: 100;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            font-size: 12px;
+            transition: color 0.2s;
+        }
+        .nav-item.active {
+            color: var(--accent-green);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="border-b" style="border-color: var(--border-color); background: var(--bg-secondary);">
+        <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+            <a href="dashboard.html" class="flex items-center gap-2">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="var(--text-muted)">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+            </a>
+            <h1 class="font-semibold">History</h1>
+            <div class="w-6"></div>
+        </div>
+    </header>
+
+    <!-- Tabs -->
+    <div class="border-b" style="border-color: var(--border-color); background: var(--bg-secondary);">
+        <div class="max-w-3xl mx-auto px-4 flex">
+            <button class="tab-btn active" onclick="switchTab('all')">All</button>
+            <button class="tab-btn" onclick="switchTab('deposits')">Deposits</button>
+            <button class="tab-btn" onclick="switchTab('withdrawals')">Withdrawals</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-3xl mx-auto px-4 py-6">
+        <!-- Transactions List -->
+        <div id="transactionsList">
+            <!-- Transactions will be populated by JavaScript -->
+        </div>
+        
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="var(--text-muted)" style="opacity: 0.5;">
+                <path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
+            </svg>
+            <p class="mt-4" style="color: var(--text-muted);">No transactions yet</p>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="max-w-3xl mx-auto px-4 flex justify-around">
+            <a href="dashboard.html" class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                </svg>
+                <span>Home</span>
+            </a>
+            <a href="prices.html" class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4--4L2 16.99z"/>
+                </svg>
+                <span>Markets</span>
+            </a>
+            <a href="depositOptions.html" class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                </svg>
+                <span>Deposit</span>
+            </a>
+            <a href="history.html" class="nav-item active">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
+                </svg>
+                <span>History</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+                <span>Account</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>
+        let currentTab = 'all';
+        
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderTransactions();
+        }
+        
+        function getStatusBadge(status) {
+            const statusMap = {
+                'completed': { class: 'status-completed', text: 'Completed' },
+                'pending': { class: 'status-pending', text: 'Pending' },
+                'pending_review': { class: 'status-processing', text: 'In Review' },
+                'processing': { class: 'status-processing', text: 'Processing' },
+                'cancelled': { class: 'status-cancelled', text: 'Cancelled' }
+            };
+            const s = statusMap[status] || { class: 'status-pending', text: status };
+            return `<span class="status-badge ${s.class}">${s.text}</span>`;
+        }
+        
+        function renderTransactions() {
+            const deposits = JSON.parse(localStorage.getItem('deposits') || '[]');
+            const withdrawals = JSON.parse(localStorage.getItem('withdrawals') || '[]');
+            
+            // Combine and sort by timestamp
+            let allTransactions = [];
+            
+            if (currentTab === 'all' || currentTab === 'deposits') {
+                deposits.forEach(d => {
+                    allTransactions.push({
+                        ...d,
+                        type: 'deposit',
+                        typeLabel: 'Deposit'
+                    });
+                });
+            }
+            
+            if (currentTab === 'all' || currentTab === 'withdrawals') {
+                withdrawals.forEach(w => {
+                    allTransactions.push({
+                        ...w,
+                        type: 'withdrawal',
+                        typeLabel: 'Withdrawal'
+                    });
+                });
+            }
+            
+            allTransactions.sort((a, b) => new Date(b.timestamp || b.createdAt) - new Date(a.timestamp || a.createdAt));
+            
+            const listContainer = document.getElementById('transactionsList');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (allTransactions.length === 0) {
+                listContainer.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            listContainer.innerHTML = allTransactions.map(tx => {
+                const date = new Date(tx.timestamp || tx.createdAt);
+                const dateStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const isDeposit = tx.type === 'deposit';
+                const amountStr = tx.coin ? `${tx.amount.toFixed(8)} ${tx.coin}` : `$${tx.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+                const iconColor = isDeposit ? 'var(--accent-green)' : '#ff5252';
+                const iconPath = isDeposit 
+                    ? 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z'
+                    : 'M19 13H5v-2h6V5h2v6h6v2z';
+                
+                return `
+                    <div class="transaction-item">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-3">
+                                <div style="width: 36px; height: 36px; background: ${isDeposit ? 'rgba(0, 192, 135, 0.1)' : 'rgba(255, 82, 82, 0.1)'}; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="${iconColor}">
+                                        <path d="${iconPath}"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-semibold">${tx.typeLabel}</p>
+                                    <p style="color: var(--text-muted); font-size: 12px;">${dateStr}</p>
+                                </div>
+                            </div>
+                            ${getStatusBadge(tx.status)}
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                ${tx.coin ? `<img src="https://cryptologos.cc/logos/${tx.coin.toLowerCase()}-${tx.coin.toLowerCase()}-logo.png" alt="${tx.coin}" class="w-5 h-5 rounded-full">` : ''}
+                                <span class="font-medium">${amountStr}</span>
+                            </div>
+                            <code style="font-size: 11px; color: var(--text-muted);">${tx.id}</code>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Check for deposit success
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('deposit') === 'success') {
+            alert('Deposit submitted successfully! It will be credited after network confirmation.');
+        }
+        
+        // Initial render
+        renderTransactions();
+    </script>
+</body>
+</html>

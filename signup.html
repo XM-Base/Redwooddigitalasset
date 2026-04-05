@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0B0E11">
+    <title>Create Account - Redwood Digital Asset</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        
+        :root {
+            --bg-primary: #0B0E11;
+            --bg-secondary: #12161C;
+            --bg-card: #1E2329;
+            --accent-green: #00C087;
+            --accent-blue: #2962FF;
+            --text-primary: #FFFFFF;
+            --text-muted: #8B949E;
+            --border-color: #2A3038;
+        }
+        
+        body { 
+            background-color: var(--bg-primary); 
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        .btn-primary {
+            background: var(--accent-green);
+            color: #000;
+            height: 52px;
+            padding: 0 32px;
+            font-weight: 600;
+            border-radius: 12px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-primary:hover {
+            background: #00d696;
+            transform: translateY(-1px);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .input-field {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            height: 52px;
+            padding: 0 16px;
+            width: 100%;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent-green);
+            box-shadow: 0 0 0 3px rgba(0,192,135,0.1);
+        }
+        .input-field::placeholder { color: var(--text-muted); }
+        
+        .select-field {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            height: 52px;
+            padding: 0 16px;
+            width: 100%;
+            border-radius: 12px;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%238B949E'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 20px;
+            padding-right: 40px;
+        }
+        .select-field:focus {
+            outline: none;
+            border-color: var(--accent-green);
+            box-shadow: 0 0 0 3px rgba(0,192,135,0.1);
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+        }
+        
+        .spinner {
+            border: 3px solid rgba(0,192,135,0.2);
+            border-left-color: var(--accent-green);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 14, 17, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .loading-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .progress-bar {
+            width: 200px;
+            height: 4px;
+            background: var(--border-color);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 24px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-green);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner mb-4"></div>
+        <p class="text-lg font-semibold">Creating your account...</p>
+        <p class="text-sm text-gray-400 mt-2">Please wait while we set up your profile</p>
+        <div class="progress-bar">
+            <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <p id="progressText" class="text-sm text-gray-500 mt-2">0%</p>
+    </div>
+
+    <div class="min-h-screen flex items-center justify-center px-4 py-12">
+        <div class="w-full max-w-md">
+            <a href="index.html" class="mb-8 flex items-center gap-2 text-gray-400 hover:text-white transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                Back to home
+            </a>
+            
+            <div class="card p-8">
+                <div class="text-center mb-8">
+                    <div class="w-12 h-12 bg-gradient-to-br from-[#00C087] to-[#2962FF] rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <h1 class="text-2xl font-bold mb-2">Create your account</h1>
+                    <p class="text-gray-400 text-sm">Start your investment journey today</p>
+                </div>
+                
+                <form id="signupForm" class="space-y-4" onsubmit="handleSignup(event)">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Full Name</label>
+                        <input type="text" id="fullName" class="input-field" placeholder="John Doe" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Email</label>
+                        <input type="email" id="email" class="input-field" placeholder="you@example.com" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Phone Number</label>
+                        <input type="tel" id="phone" class="input-field" placeholder="+1 (555) 000-0000" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Country</label>
+                        <select id="country" class="select-field" required>
+                            <option value="">Select country</option>
+                            <option value="US">United States</option>
+                            <option value="CA">Canada</option>
+                            <option value="GB">United Kingdom</option>
+                            <option value="DE">Germany</option>
+                            <option value="FR">France</option>
+                            <option value="MX">Mexico</option>
+                            <option value="BR">Brazil</option>
+                            <option value="AR">Argentina</option>
+                            <option value="CO">Colombia</option>
+                            <option value="NG">Nigeria</option>
+                            <option value="ZA">South Africa</option>
+                            <option value="AU">Australia</option>
+                            <option value="JP">Japan</option>
+                            <option value="SG">Singapore</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Username</label>
+                        <input type="text" id="username" class="input-field" placeholder="johndoe" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Password</label>
+                        <input type="password" id="password" class="input-field" placeholder="••••••••" required minlength="8">
+                        <p class="text-xs text-gray-500 mt-1">Minimum 8 characters</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Confirm Password</label>
+                        <input type="password" id="confirmPassword" class="input-field" placeholder="••••••••" required>
+                    </div>
+                    
+                    <div class="flex items-start gap-3 pt-2">
+                        <input type="checkbox" id="terms" class="w-5 h-5 rounded border-gray-600 bg-[#12161C] text-[#00C087] focus:ring-[#00C087] mt-0.5" required>
+                        <label for="terms" class="text-sm text-gray-400">I agree to the <a href="terms.html" class="text-[#00C087] hover:underline">Terms of Service</a> and <a href="privacy.html" class="text-[#00C087] hover:underline">Privacy Policy</a></label>
+                    </div>
+                    
+                    <button type="submit" id="submitBtn" class="btn-primary mt-4">
+                        <span id="btnText">Create Account</span>
+                        <div id="btnSpinner" class="spinner hidden" style="width: 20px; height: 20px; border-width: 2px;"></div>
+                    </button>
+                </form>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-gray-400">Already have an account? <a href="login.html" class="text-[#00C087] hover:underline font-semibold">Log in</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generate unique user ID
+        function generateUserId() {
+            return 'RDA' + Math.random().toString(36).substr(2, 9).toUpperCase();
+        }
+
+        // Handle signup
+        async function handleSignup(e) {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const country = document.getElementById('country').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            // Validation
+            if (password !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+            
+            if (password.length < 8) {
+                alert('Password must be at least 8 characters');
+                return;
+            }
+            
+            // Check if email already exists
+            const existingUsers = JSON.parse(localStorage.getItem('users') || '[]');
+            if (existingUsers.find(u => u.email === email)) {
+                alert('Email already registered');
+                return;
+            }
+            
+            // Show loading overlay
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            loadingOverlay.classList.add('active');
+            
+            // Simulate 15-second loading with progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 1;
+                progressFill.style.width = progress + '%';
+                progressText.textContent = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                }
+            }, 150);
+            
+            // Create user object
+            const user = {
+                id: generateUserId(),
+                fullName,
+                email,
+                phone,
+                country,
+                username,
+                password,
+                createdAt: new Date().toISOString(),
+                balances: {
+                    totalUSD: 0,
+                    availableUSD: 0,
+                    holdingUSD: 0
+                },
+                investments: [],
+                transactions: []
+            };
+            
+            // Save to localStorage (simulating backend)
+            existingUsers.push(user);
+            localStorage.setItem('users', JSON.stringify(existingUsers));
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            
+            // Simulate admin notification
+            console.log('=== ADMIN NOTIFICATION ===');
+            console.log('New user registration:', {
+                fullName,
+                email,
+                phone,
+                country,
+                username,
+                userId: user.id,
+                timestamp: new Date().toISOString()
+            });
+            console.log('==========================');
+            
+            // Simulate sending email to admin
+            const adminEmail = {
+                to: 'admin@redwooddigitalasset.com',
+                subject: 'New User Registration',
+                body: `
+                    New user registered:
+                    
+                    Full Name: ${fullName}
+                    Email: ${email}
+                    Phone: ${phone}
+                    Country: ${country}
+                    Username: ${username}
+                    User ID: ${user.id}
+                    Date: ${new Date().toLocaleString()}
+                `
+            };
+            console.log('Email to admin:', adminEmail);
+            
+            // Simulate welcome email to user
+            const welcomeEmail = {
+                to: email,
+                subject: 'Welcome to Redwood Digital Asset',
+                body: `
+                    Dear ${fullName},
+                    
+                    Welcome to Redwood Digital Asset! Your account has been successfully created.
+                    
+                    Your User ID: ${user.id}
+                    
+                    You can now log in and start investing.
+                    
+                    Best regards,
+                    Redwood Digital Asset Team
+                `
+            };
+            console.log('Welcome email to user:', welcomeEmail);
+            
+            // Redirect after 15 seconds
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 15000);
+        }
+        
+        // Check if already logged in
+        if (localStorage.getItem('currentUser')) {
+            window.location.href = 'dashboard.html';
+        }
+    </script>
+</body>
+</html>
